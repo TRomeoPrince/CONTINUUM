@@ -36,8 +36,10 @@ function snapshotOf(capsule) {
     forks: Number.isFinite(snapshot.forks) ? snapshot.forks : null,
     openIssues: Number.isFinite(snapshot.openIssues) ? snapshot.openIssues : null,
     archived: typeof snapshot.archived === "boolean" ? snapshot.archived : null,
-    trackedCommits: Number(snapshot.trackedCommits ?? capsule.metrics?.trackedCommits) || 0,
-    observedFiles: Number(snapshot.observedFiles ?? capsule.metrics?.observedFiles) || 0,
+    trackedCommits: Number.isFinite(snapshot.trackedCommits) ? snapshot.trackedCommits :
+      Number.isFinite(capsule.metrics?.trackedCommits) ? capsule.metrics.trackedCommits : null,
+    observedFiles: Number.isFinite(snapshot.observedFiles) ? snapshot.observedFiles :
+      Number.isFinite(capsule.metrics?.observedFiles) ? capsule.metrics.observedFiles : null,
     continuityScore: Number.isFinite(snapshot.continuityScore) ? snapshot.continuityScore :
       Number.isFinite(capsule.metrics?.continuityScore) ? capsule.metrics.continuityScore : null,
     syncedAt: snapshot.syncedAt || ""
@@ -174,6 +176,7 @@ const observer = new MutationObserver(() => {
   try { mountEvolution(); } catch { /* wait until the vault view has finished rendering */ }
 });
 observer.observe($("main"), { childList: true, subtree: true });
+try { mountEvolution(); } catch { /* the main workspace may still be initializing */ }
 window.addEventListener("hashchange", () => {
   if (location.hash === "#vault") setTimeout(() => { try { mountEvolution(); } catch {} }, 0);
 });
