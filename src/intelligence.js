@@ -123,14 +123,14 @@ $("compareForm").addEventListener("submit", async event => {
     $("compareResult").innerHTML = '<p class="intel-error">' + escapeHTML(error.message || "Comparison failed.") + '</p>';
   }
 });
-const storedTheme = (() => { try { return localStorage.getItem("continuum-theme"); } catch { return null; } })();
+const storedTheme = (() => { try { return localStorage.getItem("continuum.theme.v1"); } catch { return null; } })();
 document.documentElement.dataset.theme = storedTheme === "dark" ? "dark" : "light";
 $("themeButton").textContent = document.documentElement.dataset.theme === "light" ? "☾" : "☀";
 $("themeButton").addEventListener("click", () => {
   const theme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
   document.documentElement.dataset.theme = theme;
   $("themeButton").textContent = theme === "light" ? "☾" : "☀";
-  try { localStorage.setItem("continuum-theme", theme); } catch { /* appearance remains active for this page */ }
+  try { localStorage.setItem("continuum.theme.v1", theme); } catch { /* appearance remains active for this page */ }
 });
 $("todayLabel").textContent = new Date().toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }).toUpperCase();
 try { inspect($("repoInput").value).catch(error => setStatus(error.message || "Could not inspect the default repository.", true)); }
