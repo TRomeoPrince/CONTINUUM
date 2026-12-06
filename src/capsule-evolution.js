@@ -22,15 +22,20 @@ const dateLabel = value => {
   return Number.isNaN(date.getTime()) ? "Date unavailable" :
     date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 };
+const dateOnly = value => {
+  const date = new Date(value || "");
+  return Number.isNaN(date.getTime()) ? "Date unavailable" :
+    date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+};
 function snapshotOf(capsule) {
   const snapshot = capsule.snapshot || {};
   return {
     branch: snapshot.branch || capsule.branch || "Unknown",
     language: snapshot.language || "Unknown",
-    stars: Number(snapshot.stars) || 0,
-    forks: Number(snapshot.forks) || 0,
-    openIssues: Number(snapshot.openIssues) || 0,
-    archived: !!snapshot.archived,
+    stars: Number.isFinite(snapshot.stars) ? snapshot.stars : null,
+    forks: Number.isFinite(snapshot.forks) ? snapshot.forks : null,
+    openIssues: Number.isFinite(snapshot.openIssues) ? snapshot.openIssues : null,
+    archived: typeof snapshot.archived === "boolean" ? snapshot.archived : null,
     trackedCommits: Number(snapshot.trackedCommits ?? capsule.metrics?.trackedCommits) || 0,
     observedFiles: Number(snapshot.observedFiles ?? capsule.metrics?.observedFiles) || 0,
     continuityScore: Number.isFinite(snapshot.continuityScore) ? snapshot.continuityScore :
@@ -69,8 +74,10 @@ function renderComparison() {
     '<div class="capsule-delta-grid">' + metrics.map(([label, before, after]) => {
       const numeric = typeof before === "number" && typeof after === "number";
       const delta = numeric ? after - before : null;
+      const shown = after == null ? "Not captured" : after;
       return '<div class="capsule-delta"><small>' + escapeHTML(label) + '</small><strong>' +
-        escapeHTML(after) + '</strong><span>' + (numeric ? (delta > 0 ? "+" : "") + delta + " since earlier" : "Snapshot value") + '</span></div>';
+        escapeHTML(shown) + '</strong><span>' + (numeric ? (delta > 0 ? "+" : "") + delta + " since earlier" :
+          "Not captured in both snapshots") + '</span></div>';
     }).join("") + '</div>' +
     '<p class="capsule-note-diff"><strong>Personal memory:</strong> ' +
     (changedNotes.length ? escapeHTML(changedNotes.join(", ")) + " changed between these moments." :
@@ -90,7 +97,7 @@ function mountEvolution() {
     if (card.querySelector("[data-capsule-restore]")) return;
     const title = card.querySelector("h3")?.textContent || "";
     const capsule = capsules.find(item => item.title === title &&
-      dateLabel(item.createdAt) === card.querySelector(".capsule-top span:last-child")?.textContent);
+      dateOnly(item.createdAt) === card.querySelector(".capsule-top span:last-child")?.textContent);
     if (!capsule) return;
     const button = document.createElement("button");
     button.type = "button";
