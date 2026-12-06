@@ -45,6 +45,9 @@ test("capsules freeze project metrics and notes", () => {
   const capsule = createCapsule(project, "Launch", "A milestone");
   assert.equal(capsule.title, "Launch");
   assert.equal(capsule.metrics.observedFiles, project.files.length);
+  assert.equal(capsule.snapshot.branch, project.branch);
+  assert.equal(capsule.snapshot.observedFiles, project.files.length);
+  assert.equal(capsule.snapshot.stars, project.stars);
   project.notes.vision = "Edited afterward";
   assert.notEqual(capsule.notes.vision, project.notes.vision);
 });
